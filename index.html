@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy Meal Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #2ABFA3;
+    --teal-light: #E0F7F3;
+    --teal-dark: #1A8A76;
+    --coral: #F4845F;
+    --coral-light: #FEF0EB;
+    --yellow: #F9C846;
+    --yellow-light: #FEF8E7;
+    --lavender: #A78BFA;
+    --lavender-light: #F3EFFF;
+    --green: #4CAF7D;
+    --green-light: #EAF7EF;
+    --amber: #F59E0B;
+    --amber-light: #FEF3C7;
+    --red: #EF4444;
+    --red-light: #FEF2F2;
+    --bg: #F7F9FC;
+    --white: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--teal);
+    color: white;
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+  }
+
+  header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.4rem;
+  }
+
+  header p {
+    font-size: 1rem;
+    opacity: 0.9;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .limits-strip {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    background: var(--teal-dark);
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .limit-pill {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .limit-pill span.dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  .left-col {}
+  
+  .meal-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .meal-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.85rem 1.25rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .meal-section-header .emoji { font-size: 1.4rem; }
+
+  .breakfast-header { background: var(--yellow-light); color: #78400A; border-bottom-color: #F9C846; }
+  .lunch-header { background: var(--teal-light); color: var(--teal-dark); border-bottom-color: #2ABFA3; }
+  .dinner-header { background: var(--lavender-light); color: #5B21B6; border-bottom-color: #A78BFA; }
+  .snack-header { background: var(--coral-light); color: #9A3412; border-bottom-color: #F4845F; }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    padding: 1rem;
+  }
+
+  .food-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--white);
+    text-align: center;
+    position: relative;
+  }
+
+  .food-card:hover {
+    border-color: var(--teal);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(42,191,163,0.15);
+  }
+
+  .food-card.selected {
+    border-color: var(--teal);
+    background: var(--teal-light);
+    box-shadow: 0 0 0 1px var(--teal);
+  }
+
+  .food-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 5px; right: 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--teal-dark);
+  }
+
+  .food-emoji { font-size: 2.2rem; display: block; margin-bottom: 6px; line-height: 1; }
+
+  .food-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .food-macros {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .macro-pill {
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 50px;
+    padding: 2px 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .macro-fat { background: #FEF3C7; color: #78400A; }
+  .macro-sod { background: #FEF0EB; color: #9A3412; }
+
+  .right-col {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .meal-summary {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+  }
+
+  .summary-header {
+    background: var(--text);
+    color: white;
+    padding: 1rem 1.25rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .summary-body { padding: 1rem 1.25rem; }
+
+  .selected-list {
+    min-height: 60px;
+    margin-bottom: 1rem;
+  }
+
+  .selected-empty {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+    padding: 1rem 0;
+  }
+
+  .selected-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+
+  .selected-item:last-child { border-bottom: none; }
+
+  .selected-item-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .selected-item-left .emoji { font-size: 1.1rem; flex-shrink: 0; }
+  .selected-item-left .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .selected-item-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .selected-item-right span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 50px;
+    padding: 1px 7px;
+  }
+
+  .totals-section { margin-bottom: 1rem; }
+
+  .total-row {
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+
+  .total-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .total-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .total-number {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .total-limit-text {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .bar-track {
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease, background 0.3s ease;
+  }
+
+  .status-ok .total-row { background: var(--green-light); }
+  .status-ok .total-number { color: var(--green); }
+  .status-ok .bar-fill { background: var(--green); }
+
+  .status-warn .total-row { background: var(--amber-light); }
+  .status-warn .total-number { color: var(--amber); }
+  .status-warn .bar-fill { background: var(--amber); }
+
+  .status-over .total-row { background: var(--red-light); }
+  .status-over .total-number { color: var(--red); }
+  .status-over .bar-fill { background: var(--red); }
+
+  .verdict-box {
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .verdict-ok { background: var(--green-light); color: #1A5C38; border: 1.5px solid #4CAF7D; }
+  .verdict-warn { background: var(--amber-light); color: #78400A; border: 1.5px solid #F59E0B; }
+  .verdict-over { background: var(--red-light); color: #7F1D1D; border: 1.5px solid #EF4444; }
+  .verdict-empty { background: var(--bg); color: var(--muted); border: 1.5px dashed var(--border); text-align: center; font-style: italic; }
+
+  .clear-btn {
+    width: 100%;
+    padding: 10px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .clear-btn:hover { border-color: var(--coral); color: var(--coral); }
+
+  .discussion-box {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .discussion-title {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .discussion-q {
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 6px 0 6px 12px;
+    border-left: 3px solid var(--teal);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥗 Healthy Meal Builder</h1>
+  <p>Work in your group. Build a day of eating and check if you stay within the healthy limits!</p>
+</header>
+
+<div class="limits-strip">
+  <div class="limit-pill">
+    <span class="dot" style="background:#F9C846"></span>
+    Saturated fat: max 24g per day
+  </div>
+  <div class="limit-pill">
+    <span class="dot" style="background:#F4845F"></span>
+    Sodium: max 2000mg per day
+  </div>
+</div>
+
+<div class="main">
+  <div class="left-col">
+
+    <div class="meal-section">
+      <div class="meal-section-header breakfast-header">
+        <span class="emoji">🌅</span> Breakfast
+      </div>
+      <div class="food-grid" id="grid-breakfast"></div>
+    </div>
+
+    <div class="meal-section">
+      <div class="meal-section-header lunch-header">
+        <span class="emoji">☀️</span> Lunch
+      </div>
+      <div class="food-grid" id="grid-lunch"></div>
+    </div>
+
+    <div class="meal-section">
+      <div class="meal-section-header dinner-header">
+        <span class="emoji">🌙</span> Dinner
+      </div>
+      <div class="food-grid" id="grid-dinner"></div>
+    </div>
+
+    <div class="meal-section">
+      <div class="meal-section-header snack-header">
+        <span class="emoji">🤌</span> Snacks & Drinks
+      </div>
+      <div class="food-grid" id="grid-snacks"></div>
+    </div>
+
+  </div>
+
+  <div class="right-col">
+    <div class="meal-summary">
+      <div class="summary-header">📋 Your day's food</div>
+      <div class="summary-body">
+
+        <div class="selected-list" id="selected-list">
+          <div class="selected-empty">Tap food cards to start building your meal.</div>
+        </div>
+
+        <div class="totals-section">
+          <div id="fat-status" class="status-ok">
+            <div class="total-row">
+              <div class="total-row-top">
+                <div>
+                  <div class="total-label">🧈 Saturated fat</div>
+                  <div class="total-limit-text">Daily limit: 24g</div>
+                </div>
+                <div class="total-number" id="fat-num">0g</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="fat-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div id="sod-status" class="status-ok">
+            <div class="total-row">
+              <div class="total-row-top">
+                <div>
+                  <div class="total-label">🧂 Sodium</div>
+                  <div class="total-limit-text">Daily limit: 2000mg</div>
+                </div>
+                <div class="total-number" id="sod-num">0mg</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="sod-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-box verdict-empty" id="verdict">
+          Add foods to see your result!
+        </div>
+
+        <button class="clear-btn" onclick="clearAll()">✕ Clear all foods</button>
+      </div>
+    </div>
+
+    <div class="discussion-box">
+      <div class="discussion-title">💬 Group discussion</div>
+      <div class="discussion-q">Which food surprised you the most? Why?</div>
+      <div class="discussion-q">Can you swap one food to lower the sodium?</div>
+      <div class="discussion-q">Which meal is the healthiest — breakfast, lunch or dinner?</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const foods = [
+  { id: 1, meal: "breakfast", emoji: "🫓", name: "Injera (1 piece)", sat: 0.3, sod: 60 },
+  { id: 2, meal: "breakfast", emoji: "🥚", name: "Scrambled eggs (2)", sat: 3.3, sod: 142 },
+  { id: 3, meal: "breakfast", emoji: "🍞", name: "White bread (2 slices)", sat: 0.6, sod: 260 },
+  { id: 4, meal: "breakfast", emoji: "🥑", name: "Avocado on toast", sat: 2.9, sod: 200 },
+  { id: 5, meal: "breakfast", emoji: "🫙", name: "Labneh + bread", sat: 4.5, sod: 310 },
+  { id: 6, meal: "breakfast", emoji: "🌾", name: "Oats with honey", sat: 0.8, sod: 50 },
+  { id: 7, meal: "breakfast", emoji: "🍌", name: "Banana", sat: 0.1, sod: 1 },
+  { id: 32, meal: "breakfast", emoji: "🍳", name: "Fried egg + butter", sat: 5.8, sod: 190 },
+  { id: 33, meal: "breakfast", emoji: "🥣", name: "Cereal + milk (1 bowl)", sat: 1.2, sod: 280 },
+  { id: 34, meal: "breakfast", emoji: "🫖", name: "Chai with milk", sat: 1.9, sod: 55 },
+  { id: 35, meal: "breakfast", emoji: "🍯", name: "Bread + honey", sat: 0.4, sod: 180 },
+  { id: 49, meal: "breakfast", emoji: "🥪", name: "Cheese toastie", sat: 6.2, sod: 520 },
+
+  { id: 8, meal: "lunch", emoji: "🫘", name: "Ful medames (1 cup)", sat: 0.7, sod: 310 },
+  { id: 9, meal: "lunch", emoji: "🍚", name: "Mujadara (1 cup)", sat: 1.1, sod: 280 },
+  { id: 10, meal: "lunch", emoji: "🥙", name: "Bolani (1 piece)", sat: 1.4, sod: 210 },
+  { id: 11, meal: "lunch", emoji: "🥗", name: "Green salad + olive oil", sat: 0.9, sod: 95 },
+  { id: 12, meal: "lunch", emoji: "🍗", name: "Grilled chicken (150g)", sat: 2.1, sod: 115 },
+  { id: 13, meal: "lunch", emoji: "🥣", name: "Lentil soup (1 bowl)", sat: 0.8, sod: 390 },
+  { id: 14, meal: "lunch", emoji: "🍟", name: "Hot chips (serve)", sat: 5.4, sod: 490 },
+  { id: 15, meal: "lunch", emoji: "🍜", name: "Instant noodles", sat: 7.0, sod: 1620 },
+  { id: 36, meal: "lunch", emoji: "🥪", name: "Tuna sandwich", sat: 1.3, sod: 520 },
+  { id: 37, meal: "lunch", emoji: "🍱", name: "Rice + kidney beans", sat: 0.5, sod: 210 },
+  { id: 38, meal: "lunch", emoji: "🫔", name: "Fatayer (spinach pie)", sat: 3.2, sod: 340 },
+  { id: 39, meal: "lunch", emoji: "🥫", name: "Tinned soup (1 can)", sat: 1.1, sod: 890 },
+
+  { id: 16, meal: "dinner", emoji: "🥩", name: "Lamb & rice (1 bowl)", sat: 9.2, sod: 520 },
+  { id: 17, meal: "dinner", emoji: "🐟", name: "Grilled fish + veg", sat: 1.8, sod: 200 },
+  { id: 18, meal: "dinner", emoji: "🫘", name: "Berbere lentils", sat: 1.2, sod: 330 },
+  { id: 19, meal: "dinner", emoji: "🍗", name: "Roast chicken (150g)", sat: 3.5, sod: 220 },
+  { id: 20, meal: "dinner", emoji: "🍕", name: "2 slices pizza", sat: 10.2, sod: 860 },
+  { id: 21, meal: "dinner", emoji: "🌯", name: "Shawarma wrap", sat: 6.8, sod: 740 },
+  { id: 22, meal: "dinner", emoji: "🥘", name: "Vegetable stew", sat: 0.6, sod: 180 },
+  { id: 40, meal: "dinner", emoji: "🍖", name: "Beef kofta (3 pieces)", sat: 7.1, sod: 480 },
+  { id: 41, meal: "dinner", emoji: "🍛", name: "Chicken biryani (1 bowl)", sat: 4.2, sod: 610 },
+  { id: 42, meal: "dinner", emoji: "🥦", name: "Stir-fried veg + tofu", sat: 0.8, sod: 420 },
+  { id: 43, meal: "dinner", emoji: "🍝", name: "Pasta + tomato sauce", sat: 1.4, sod: 530 },
+  { id: 44, meal: "dinner", emoji: "🧆", name: "Falafel (4 pieces)", sat: 1.0, sod: 350 },
+
+  { id: 23, meal: "snacks", emoji: "🌴", name: "Dates (6 pieces)", sat: 0.1, sod: 2 },
+  { id: 24, meal: "snacks", emoji: "🥜", name: "Walnuts (handful)", sat: 1.6, sod: 1 },
+  { id: 25, meal: "snacks", emoji: "🍫", name: "Chocolate bar (50g)", sat: 8.5, sod: 55 },
+  { id: 26, meal: "snacks", emoji: "🧀", name: "Cheese slice", sat: 4.9, sod: 380 },
+  { id: 27, meal: "snacks", emoji: "🥛", name: "Laban (1 cup)", sat: 1.5, sod: 110 },
+  { id: 28, meal: "snacks", emoji: "💧", name: "Water", sat: 0, sod: 0 },
+  { id: 29, meal: "snacks", emoji: "🥤", name: "Soft drink (can)", sat: 0, sod: 45 },
+  { id: 30, meal: "snacks", emoji: "🥛", name: "Whole milk (1 cup)", sat: 4.6, sod: 107 },
+  { id: 31, meal: "snacks", emoji: "🍬", name: "Packet chips (30g)", sat: 2.8, sod: 220 },
+  { id: 45, meal: "snacks", emoji: "🍎", name: "Apple", sat: 0.1, sod: 1 },
+  { id: 46, meal: "snacks", emoji: "🫐", name: "Fruit salad (1 cup)", sat: 0.1, sod: 5 },
+  { id: 47, meal: "snacks", emoji: "🧃", name: "Orange juice (250ml)", sat: 0, sod: 5 },
+  { id: 48, meal: "snacks", emoji: "🥐", name: "Croissant", sat: 7.2, sod: 310 },
+];
+
+const mealMap = { breakfast: "grid-breakfast", lunch: "grid-lunch", dinner: "grid-dinner", snacks: "grid-snacks" };
+let selected = new Set();
+
+function buildCards() {
+  Object.entries(mealMap).forEach(([meal, gridId]) => {
+    const grid = document.getElementById(gridId);
+    foods.filter(f => f.meal === meal).forEach(f => {
+      const card = document.createElement("div");
+      card.className = "food-card";
+      card.id = "card-" + f.id;
+      card.innerHTML = `
+        <span class="food-emoji">${f.emoji}</span>
+        <div class="food-name">${f.name}</div>
+        <div class="food-macros">
+          <div class="macro-pill macro-fat"><span>Sat fat</span><span>${f.sat}g</span></div>
+          <div class="macro-pill macro-sod"><span>Sodium</span><span>${f.sod}mg</span></div>
+        </div>
+      `;
+      card.onclick = () => toggle(f.id);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function toggle(id) {
+  if (selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  render();
+}
+
+function clearAll() {
+  selected.clear();
+  render();
+}
+
+function statusClass(pct) {
+  if (pct > 100) return "over";
+  if (pct > 75) return "warn";
+  return "ok";
+}
+
+function render() {
+  foods.forEach(f => {
+    const card = document.getElementById("card-" + f.id);
+    if (selected.has(f.id)) card.classList.add("selected");
+    else card.classList.remove("selected");
+  });
+
+  const list = document.getElementById("selected-list");
+  if (selected.size === 0) {
+    list.innerHTML = '<div class="selected-empty">Tap food cards to start building your meal.</div>';
+  } else {
+    list.innerHTML = [...selected].map(id => {
+      const f = foods.find(x => x.id === id);
+      return `<div class="selected-item">
+        <div class="selected-item-left"><span class="emoji">${f.emoji}</span><span class="name">${f.name}</span></div>
+        <div class="selected-item-right">
+          <span class="macro-pill macro-fat">${f.sat}g</span>
+          <span class="macro-pill macro-sod">${f.sod}mg</span>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  const totSat = [...selected].reduce((s, id) => s + foods.find(x => x.id === id).sat, 0);
+  const totSod = [...selected].reduce((s, id) => s + foods.find(x => x.id === id).sod, 0);
+
+  const satPct = Math.min((totSat / 24) * 100, 110);
+  const sodPct = Math.min((totSod / 2000) * 100, 110);
+
+  document.getElementById("fat-num").textContent = totSat.toFixed(1) + "g";
+  document.getElementById("sod-num").textContent = Math.round(totSod) + "mg";
+  document.getElementById("fat-bar").style.width = Math.min(satPct, 100) + "%";
+  document.getElementById("sod-bar").style.width = Math.min(sodPct, 100) + "%";
+
+  const fatSt = statusClass(satPct);
+  const sodSt = statusClass(sodPct);
+  document.getElementById("fat-status").className = "status-" + fatSt;
+  document.getElementById("sod-status").className = "status-" + sodSt;
+
+  const v = document.getElementById("verdict");
+  if (selected.size === 0) {
+    v.className = "verdict-box verdict-empty";
+    v.textContent = "Add foods to see your result!";
+  } else if (fatSt === "over" || sodSt === "over") {
+    v.className = "verdict-box verdict-over";
+    v.innerHTML = "⚠️ Over the limit! Which food would your group swap to make this healthier?";
+  } else if (fatSt === "warn" || sodSt === "warn") {
+    v.className = "verdict-box verdict-warn";
+    v.innerHTML = "🟡 Getting close to the limit. Can you make one swap to bring it down?";
+  } else {
+    v.className = "verdict-box verdict-ok";
+    v.innerHTML = "✅ Great choices! Your meal is within the healthy limits.";
+  }
+}
+
+buildCards();
+render();
+</script>
+</body>
+</html>
